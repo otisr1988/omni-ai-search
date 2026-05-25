@@ -1,5 +1,4 @@
 export default async function handler(req, res) {
-  // Allow requests from your GitHub Pages site
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
@@ -18,41 +17,58 @@ export default async function handler(req, res) {
     return res.status(400).json({ error: 'Prompt is required' });
   }
 
+  // Try Gemini first
   try {
-    const response = await fetch(
+    const geminiResponse = await fetch(
       'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=AIzaSyBwveAmwWGImmm9SDmhIR0CM93SjKzIFMk',
       {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                {
-                  text: prompt,
-                },
-              ],
-            },
-          ],
+          contents: [{ parts: [{ text: prompt }] }],
         }),
       }
     );
 
-    const data = await response.json();
+    const geminiData = await geminiResponse.json();
 
-    if (data.error) {
-      return res.status(500).json({ error: data.error.message });
+    if (!geminiData.error && geminiData.candidates?.[0]?.content?.parts?.[0]?.text) {
+      const text = geminiData.candidates[0].content.parts[0].text;
+      return res.status(200).json({
+        model: 'Gemini 2.0 Flash',
+        response: text,
+      });
     }
-
-    const text = data.candidates?.[0]?.content?.parts?.[0]?.text || 'No response';
-
-    return res.status(200).json({
-      model: 'Gemini 2.0 Flash',
-      response: text,
-    });
-  } catch (error) {
-    return res.status(500).json({ error: error.message });
+  } catch (e) {
+    // Gemini failed, try Groq
   }
+
+  // Fallback to Groq
+  try {
+    const groqResponse = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Authorization': 'Bearer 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',
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'llama3-8b-8192',
+        messages: [{ role: 'user', content: prompt }],
+      }),
+    });
+
+    const groqData = await groqResponse.json();
+
+    if (groqData.choices?.[0]?.message?.content) {
+      const text = groqData.choices[0].message.content;
+      return res.status(200).json({
+        model: 'Groq Llama 3',
+        response: text,
+      });
+    }
+  } catch (error) {
+    return res.status(500).json({ error: 'Both AI services failed: ' + error.message });
+  }
+
+  return res.status(500).json({ error: 'No response from AI services' });
 }
