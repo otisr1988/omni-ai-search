@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Omni AI Search - Compare AI Models & Get the Best Answers</title>
+    <meta name="description" content="Omni AI Search aggregates answers from multiple AI models including Gemini, Groq, and more. Compare AI responses, get the best answers, and use text-to-speech. Free AI search aggregator tool.">
+    <meta name="keywords" content="AI search aggregator, compare AI models, best AI answers, multi-AI search, ChatGPT vs Claude, AI comparison tool, Omni AI search, unified AI search, AI answer aggregator, free AI search, Groq AI, Gemini AI, Llama AI">
+    <meta name="author" content="HardLife">
+    <meta name="robots" content="index, follow">
+    
+    <!-- Open Graph for social sharing -->
+    <meta property="og:title" content="Omni AI Search - Compare AI Models">
+    <meta property="og:description" content="One search. Every AI. Best answer. Compare responses from multiple AI models instantly.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://otisr1988.github.io/omni-ai-search/">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        /* Logo & Header */
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .logo {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        
+        .title {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+        
+        .tagline {
+            font-size: 16px;
+            color: #a0a0a0;
+            margin-bottom: 30px;
+        }
+        
+        .description {
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .description h2 {
+            font-size: 18px;
+            margin-bottom: 10px;
+            color: #00d4ff;
+        }
+        
+        .description p {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #c0c0c0;
+        }
+        
+        /* Search Box */
+        .search-box {
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 16px 20px;
+            font-size: 16px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 12px;
+            background: rgba(0,0,0,0.3);
+            color: #fff;
+            outline: none;
+            transition: all 0.3s;
+            margin-bottom: 15px;
+        }
+        
+        .search-input:focus {
+            border-color: #00d4ff;
+            box-shadow: 0 0 20px rgba(0,212,255,0.2);
+        }
+        
+        .search-input::placeholder {
+            color: #666;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 140px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            color: #fff;
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(0,212,255,0.3);
+        }
+        
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.2);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+        
+        /* Results Section */
+        .results {
+            display: none;
+        }
+        
+        .results.active {
+            display: block;
+        }
+        
+        .read-all-btn {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            background: rgba(0,212,255,0.1);
+            border: 1px solid #00d4ff;
+            color: #00d4ff;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .read-all-btn:hover {
+            background: rgba(0,212,255,0.2);
+        }
+        
+        /* AI Card */
+        .ai-card {
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .ai-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .ai-name {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+        
+        .ai-icon {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        
+        .gemini-icon { background: linear-gradient(135deg, #4285f4, #ea4335); }
+        .groq-icon { background: linear-gradient(135deg, #f5503d, #ff8c42); }
+        
+        .ai-model {
+            font-size: 12px;
+            color: #888;
+            background: rgba(255,255,255,0.05);
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+        
+        .speak-btn {
+            background: rgba(0,212,255,0.1);
+            border: 1px solid #00d4ff;
+            color: #00d4ff;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+        
+        .speak-btn:hover {
+            background: rgba(0,212,255,0.2);
+        }
+        
+        .speak-btn.speaking {
+            background: #00d4ff;
+            color: #000;
+            animation: pulse 1s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        .ai-response {
+            font-size: 15px;
+            line-height: 1.7;
+            color: #e0e0e0;
+            white-space: pre-wrap;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            display: none;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(255,255,255,0.1);
+            border-top-color: #00d4ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        .error {
+            background: rgba(255,50,50,0.1);
+            border: 1px solid rgba(255,50,50,0.3);
+            color: #ff6666;
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .error.active {
+            display: block;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 40px 20px;
+            color: #666;
+            font-size: 13px;
+        }
+        
+        .footer a {
+            color: #00d4ff;
+            text-decoration: none;
+        }
+        
+        /* Mobile tweaks */
+        @media (max-width: 600px) {
+            .title { font-size: 24px; }
+            .logo { font-size: 36px; }
+            .btn-group { flex-direction: column; }
+            .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo">🔷</div>
+            <h1 class="title">OMNI AI SEARCH</h1>
+            <p class="tagline">One Search. Every AI. Best Answer.</p>
+        </div>
+        
+        <!-- Description -->
+        <div class="description">
+            <h2>🚀 What is Omni AI Search?</h2>
+            <p>Omni AI Search is a free AI aggregator that pulls real-time answers from multiple artificial intelligence models. Compare responses from Google Gemini and Groq Llama side-by-side. Use text-to-speech to listen to answers. Built for speed, accuracy, and transparency.</p>
+        </div>
+        
+        <!-- Search -->
+        <div class="search-box">
+            <input 
+                type="text" 
+                class="search-input" 
+                id="searchInput" 
+                placeholder="Ask anything... (e.g., 'How do I fix a flat tire?')"
+                onkeypress="if(event.key==='Enter') search()"
+            >
+            <div class="btn-group">
+                <button class="btn btn-primary" id="searchBtn" onclick="search()">
+                    🔍 Search
+                </button>
+                <button class="btn btn-secondary" onclick="clearResults()">
+                    🗑️ Clear
+                </button>
+            </div>
+        </div>
+        
+        <!-- Loading -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p>Querying AI models...</p>
+        </div>
+        
+        <!-- Error -->
+        <div class="error" id="error"></div>
+        
+        <!-- Results -->
+        <div class="results" id="results">
+            <button class="read-all-btn" onclick="readAll()">
+                🔊 Read All Results
+            </button>
+            <div id="resultsContainer"></div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>Built by HardLife | Powered by Gemini & Groq</p>
+            <p>Free AI search aggregator • <a href="https://github.com/otisr1988/omni-ai-search">GitHub</a></p>
+        </div>
+    </div>
+
+    <script>
+        const BACKEND_URL = 'https://omni-ai-search.vercel.app/api/gemini';
+        let currentResponses = [];
+        let speaking = false;
+        
+        // Text to Speech
+        function speak(text, btn) {
+            if (speaking) {
+                window.speechSynthesis.cancel();
+                speaking = false;
+                document.querySelectorAll('.speak-btn').forEach(b => b.classList.remove('speaking'));
+                return;
+            }
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.rate = 1.0;
+            utterance.pitch = 1.0;
+            utterance.volume = 1.0;
+            
+            utterance.onend = () => {
+                speaking = false;
+                if (btn) btn.classList.remove('speaking');
+            };
+            
+            speaking = true;
+            if (btn) btn.classList.add('speaking');
+            window.speechSynthesis.speak(utterance);
+        }
+        
+        function readAll() {
+            const allText = currentResponses.map(r => `${r.model} says: ${r.response}`).join('. ');
+            speak(allText);
+        }
+        
+        // Search
+        async function search() {
+            const input = document.getElementById('searchInput');
+            const query = input.value.trim();
+            
+            if (!query) {
+                showError('Please enter a question first.');
+                return;
+            }
+            
+            // UI state
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('results').classList.remove('active');
+            document.getElementById('error').classList.remove('active');
+            document.getElementById('searchBtn').disabled = true;
+            currentResponses = [];
+            
+            try {
+                const response = await fetch(BACKEND_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ prompt: query })
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                
+                currentResponses.push({
+                    model: data.model || 'AI',
+                    response: data.response,
+                    icon: data.model?.includes('Groq') ? '🦙' : '♊',
+                    iconClass: data.model?.includes('Groq') ? 'groq-icon' : 'gemini-icon'
+                });
+                
+                displayResults();
+                
+            } catch (err) {
+                showError('Error: ' + err.message + '. The AI service may be temporarily unavailable. Please try again in a moment.');
+            } finally {
+                document.getElementById('loading').classList.remove('active');
+                document.getElementById('searchBtn').disabled = false;
+            }
+        }
+        
+        function displayResults() {
+            const container = document.getElementById('resultsContainer');
+            container.innerHTML = '';
+            
+            currentResponses.forEach((resp, index) => {
+                const card = document.createElement('div');
+                card.className = 'ai-card';
+                card.style.animationDelay = `${index * 0.1}s`;
+                
+                card.innerHTML = `
+                    <div class="ai-header">
+                        <div class="ai-name">
+                            <div class="ai-icon ${resp.iconClass}">${resp.icon}</div>
+                            <span>${resp.model}</span>
+                        </div>
+                        <div style="display:flex;gap:10px;align-items:center;">
+                            <span class="ai-model">${resp.model}</span>
+                            <button class="speak-btn" onclick="speak('${escapeHtml(resp.response)}', this)">
+                                🔊 Speak
+                            </button>
+                        </div>
+                    </div>
+                    <div class="ai-response">${escapeHtml(resp.response)}</div>
+                `;
+                
+                container.appendChild(card);
+            });
+            
+            document.getElementById('results').classList.add('active');
+        }
+        
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML.replace(/'/g, "&#39;").replace(/\n/g, ' ');
+        }
+        
+        function showError(msg) {
+            const err = document.getElementById('error');
+            err.textContent = msg;
+            err.classList.add('active');
+        }
+        
+        function clearResults() {
+            document.getElementById('results').classList.remove('active');
+            document.getElementById('error').classList.remove('active');
+            document.getElementById('searchInput').value = '';
+            window.speechSynthesis.cancel();
+            currentResponses = [];
+        }
+    </script>
+</body>
+</html>
